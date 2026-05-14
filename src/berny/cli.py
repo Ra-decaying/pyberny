@@ -30,7 +30,7 @@ def berny_unpickled(berny=None):
 def handler(berny, f):
     energy = float(next(f))
     gradients = [[float(x) for x in l.split()] for l in f if l.strip()]
-    berny.send(energy, gradients)
+    berny.send((energy, gradients))
     return next(berny)
 
 
@@ -75,7 +75,10 @@ def server(args):
 def driver():
     try:
         with berny_unpickled() as berny:
-            geom = handler(berny, sys.stdin)
+            try:
+                geom = handler(berny, sys.stdin)
+            except StopIteration:
+                geom = None
     except FileNotFoundError:
         sys.stderr.write('error: No pickled berny, run with --init first?\n')
         sys.exit(1)
